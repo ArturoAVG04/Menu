@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menú Digital - Bienvenido</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="theme-light">
+    <div id="app">
+        <!-- Premium Header / Hero -->
+        <header class="client-hero">
+            <div id="hero-bg" class="hero-bg"></div>
+            <div class="hero-overlay"></div>
+            <div class="hero-content">
+                <button id="change-branch-btn" class="btn-back hidden">← Sucursales</button>
+                <div class="restaurant-info">
+                    <h1 id="restaurant-name">Cargando...</h1>
+                    <div class="branch-pill">
+                        <span id="restaurant-branch">Selecciona una sucursal</span>
+                    </div>
+                </div>
+                <div id="branch-contact" class="hero-contact-links"></div>
+            </div>
+        </header>
+
+        <main>
+            <!-- Branch Selection -->
+            <section id="branch-selection" class="view-panel-client">
+                <div class="container">
+                    <h2 class="section-title">Elige tu Sucursal</h2>
+                    <div class="branches-grid" id="branches-list">
+                        <!-- Dynamic content -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Menu View -->
+            <section id="menu-view" class="view-panel-client hidden">
+                <!-- Sticky Category Bar -->
+                <div class="category-bar-wrapper">
+                    <div class="container">
+                        <div class="category-tabs" id="categories">
+                            <!-- Dynamic categories -->
+                        </div>
+                    </div>
+                </div>
+
+                <div class="container">
+                    <div class="products-container" id="products-list">
+                        <!-- Dynamic products grouped by category -->
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Fixed Bottom Cart Button -->
+        <button id="floating-cart-btn" class="client-cart-fab hidden">
+            <div class="cart-fab-content">
+                <span class="cart-badge" id="cart-count">0</span>
+                <span class="cart-label">Ver Carrito</span>
+                <span class="cart-total" id="floating-total">$0.00</span>
+            </div>
+        </button>
+
+        <!-- Shopping Cart Drawer -->
+        <div id="cart-drawer" class="client-drawer">
+            <div class="drawer-header">
+                <h3>Tu Pedido</h3>
+                <button id="close-cart" class="btn-close">×</button>
+            </div>
+            <div class="drawer-main-scroll">
+                <div id="cart-items" class="drawer-body">
+                    <!-- Cart items -->
+                </div>
+
+                <!-- Order Form -->
+                <div class="drawer-section">
+                    <h4>Detalles de Entrega</h4>
+                    <div class="order-type-toggle">
+                        <button type="button" id="type-delivery" class="type-btn active">🚴 A Domicilio</button>
+                        <button type="button" id="type-pickup" class="type-btn">🛍️ Para Recoger</button>
+                    </div>
+
+                    <div class="order-form-grid">
+                        <div class="form-group-client">
+                            <label>Nombre</label>
+                            <input type="text" id="order-name" placeholder="Tu nombre" required>
+                        </div>
+                        <div class="form-group-client" id="address-container">
+                            <label>Dirección</label>
+                            <textarea id="order-address" placeholder="Calle, número, colonia..." rows="2"></textarea>
+                        </div>
+                        <div class="form-group-client">
+                            <label>Método de Pago</label>
+                            <select id="order-payment">
+                                <option value="Efectivo">💵 Efectivo</option>
+                                <option value="Tarjeta">💳 Tarjeta (Terminal)</option>
+                                <option value="Transferencia">🏦 Transferencia</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Tip Selection -->
+                    <div class="tip-section">
+                        <div class="tip-header">
+                            <h4>Propina</h4>
+                            <span id="tip-amount-display">$0.00</span>
+                        </div>
+                        <div class="tip-pills" id="tip-pills">
+                            <button type="button" class="tip-pill" data-value="0">0%</button>
+                            <button type="button" class="tip-pill" data-value="5">5%</button>
+                            <button type="button" class="tip-pill active" data-value="10">10%</button>
+                            <button type="button" class="tip-pill" data-value="15">15%</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="drawer-footer">
+                <div class="summary-line">
+                    <span>Subtotal:</span>
+                    <span id="subtotal-display">$0.00</span>
+                </div>
+                <div class="summary-line">
+                    <span>Propina:</span>
+                    <span id="tip-display">$0.00</span>
+                </div>
+                <div class="footer-total">
+                    <span>Total a pagar:</span>
+                    <strong id="total-price">$0.00</strong>
+                </div>
+                <button id="checkout-btn" class="btn-primary w-100">Finalizar Pedido por WhatsApp</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="drawer-overlay" class="drawer-overlay"></div>
+    <!-- Firebase SDKs -->
+    <script type="module" src="css/js/app.js"></script>
+</body>
+</html>
