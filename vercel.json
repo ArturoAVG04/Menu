@@ -1,6 +1,24 @@
 {
   "rewrites": [
     { "source": "/admin", "destination": "/admin.html" },
-    { "source": "/menu", "destination": "/index.html" }
+    { "source": "/admin/", "destination": "/admin.html" },
+    { "source": "/superadmin", "destination": "/superadmin.html" },
+    { "source": "/superadmin/", "destination": "/superadmin.html" },
+    { "source": "/menu", "destination": "/index.html" },
+    { "source": "/menu/:path*", "destination": "/index.html" }
+  ],
+  "headers": [
+    {
+      "source": "/(.*).(js|css|svg|webmanifest)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    },
+    {
+      "source": "/(index|admin|superadmin).html",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-cache" }
+      ]
+    }
   ]
 }

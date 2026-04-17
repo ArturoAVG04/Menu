@@ -3,7 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Menú Digital - Bienvenido</title>
+    <title>Bmenu</title>
+    <meta name="theme-color" content="#ff4757">
+    <meta name="application-name" content="Bmenu">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Bmenu">
+    <link rel="manifest" href="manifest-menu.webmanifest">
+    <link rel="icon" href="icons/menu-icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="icons/menu-icon.svg">
     <link rel="stylesheet" href="css/styles.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -11,12 +19,16 @@
 </head>
 <body class="theme-light">
     <div id="app">
-        <!-- Premium Header / Hero -->
         <header class="client-hero">
             <div id="hero-bg" class="hero-bg"></div>
             <div class="hero-overlay"></div>
             <div class="hero-content">
-                <button id="change-branch-btn" class="btn-back hidden">← Sucursales</button>
+                <div class="hero-topbar">
+                    <button id="change-branch-btn" class="btn-back hidden">Volver</button>
+                    <button id="theme-toggle-btn" class="theme-toggle-btn" type="button" aria-label="Cambiar tema">
+                        <span id="theme-toggle-label">Modo oscuro</span>
+                    </button>
+                </div>
                 <div class="restaurant-info">
                     <h1 id="restaurant-name">Cargando...</h1>
                     <div class="branch-pill">
@@ -28,61 +40,60 @@
         </header>
 
         <main>
-            <!-- Branch Selection -->
-            <section id="branch-selection" class="view-panel-client">
+            <section id="restaurant-directory" class="view-panel-client">
                 <div class="container">
-                    <h2 class="section-title">Elige tu Sucursal</h2>
-                    <div class="branches-grid" id="branches-list">
-                        <!-- Dynamic content -->
+                    <div class="directory-header">
+                        <div>
+                            <p class="eyebrow">Bmenu</p>
+                            <h2 class="section-title">Elige un restaurante</h2>
+                            <p class="directory-copy">Explora los restaurantes disponibles y entra directo a su menu como en una app de delivery.</p>
+                        </div>
                     </div>
+                    <div class="restaurant-directory-grid" id="restaurant-directory-list"></div>
                 </div>
             </section>
 
-            <!-- Menu View -->
+            <section id="branch-selection" class="view-panel-client hidden">
+                <div class="container">
+                    <h2 class="section-title">Elige tu sucursal</h2>
+                    <div class="branches-grid" id="branches-list"></div>
+                </div>
+            </section>
+
             <section id="menu-view" class="view-panel-client hidden">
-                <!-- Sticky Category Bar -->
                 <div class="category-bar-wrapper">
                     <div class="container">
-                        <div class="category-tabs" id="categories">
-                            <!-- Dynamic categories -->
-                        </div>
+                        <div class="category-tabs" id="categories"></div>
                     </div>
                 </div>
 
                 <div class="container">
-                    <div class="products-container" id="products-list">
-                        <!-- Dynamic products grouped by category -->
-                    </div>
+                    <div class="products-container" id="products-list"></div>
                 </div>
             </section>
         </main>
 
-        <!-- Fixed Bottom Cart Button -->
         <button id="floating-cart-btn" class="client-cart-fab hidden">
             <div class="cart-fab-content">
                 <span class="cart-badge" id="cart-count">0</span>
-                <span class="cart-label">Ver Carrito</span>
+                <span class="cart-label">Ver carrito</span>
                 <span class="cart-total" id="floating-total">$0.00</span>
             </div>
         </button>
 
-        <!-- Shopping Cart Drawer -->
         <div id="cart-drawer" class="client-drawer">
             <div class="drawer-header">
                 <h3>Tu Pedido</h3>
                 <button id="close-cart" class="btn-close">×</button>
             </div>
             <div class="drawer-main-scroll">
-                <div id="cart-items" class="drawer-body">
-                    <!-- Cart items -->
-                </div>
+                <div id="cart-items" class="drawer-body"></div>
 
-                <!-- Order Form -->
                 <div class="drawer-section">
                     <h4>Detalles de Entrega</h4>
                     <div class="order-type-toggle">
-                        <button type="button" id="type-delivery" class="type-btn active">🚴 A Domicilio</button>
-                        <button type="button" id="type-pickup" class="type-btn">🛍️ Para Recoger</button>
+                        <button type="button" id="type-delivery" class="type-btn active">A domicilio</button>
+                        <button type="button" id="type-pickup" class="type-btn">Para recoger</button>
                     </div>
 
                     <div class="order-form-grid">
@@ -90,21 +101,28 @@
                             <label>Nombre</label>
                             <input type="text" id="order-name" placeholder="Tu nombre" required>
                         </div>
+                        <div class="form-group-client">
+                            <label>WhatsApp</label>
+                            <input type="tel" id="order-phone" placeholder="Tu numero para contactarte" required>
+                        </div>
                         <div class="form-group-client" id="address-container">
-                            <label>Dirección</label>
-                            <textarea id="order-address" placeholder="Calle, número, colonia..." rows="2"></textarea>
+                            <label>Direccion</label>
+                            <textarea id="order-address" placeholder="Calle, numero, colonia..." rows="2"></textarea>
                         </div>
                         <div class="form-group-client">
-                            <label>Método de Pago</label>
+                            <label>Metodo de Pago</label>
                             <select id="order-payment">
-                                <option value="Efectivo">💵 Efectivo</option>
-                                <option value="Tarjeta">💳 Tarjeta (Terminal)</option>
-                                <option value="Transferencia">🏦 Transferencia</option>
+                                <option value="Efectivo">Efectivo</option>
+                                <option value="Tarjeta">Tarjeta</option>
+                                <option value="Transferencia">Transferencia</option>
                             </select>
+                        </div>
+                        <div class="form-group-client">
+                            <label>Notas / Especificaciones</label>
+                            <textarea id="order-notes" placeholder="Ej. sin cebolla, timbrar al llegar..." rows="3"></textarea>
                         </div>
                     </div>
 
-                    <!-- Tip Selection -->
                     <div class="tip-section">
                         <div class="tip-header">
                             <h4>Propina</h4>
@@ -133,13 +151,12 @@
                     <span>Total a pagar:</span>
                     <strong id="total-price">$0.00</strong>
                 </div>
-                <button id="checkout-btn" class="btn-primary w-100">Finalizar Pedido por WhatsApp</button>
+                <button id="checkout-btn" class="btn-primary w-100">Enviar Pedido</button>
             </div>
         </div>
     </div>
 
     <div id="drawer-overlay" class="drawer-overlay"></div>
-    <!-- Firebase SDKs -->
-    <script type="module" src="css/js/app.js"></script>
+    <script type="module" src="js/app.js"></script>
 </body>
 </html>

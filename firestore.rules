@@ -1,0 +1,59 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isSuperAdmin() {
+      return signedIn() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'superadmin';
+    }
+
+    function isRestaurantOwner(restaurantId) {
+      return signedIn() &&
+        exists(/databases/$(database)/documents/restaurants/$(restaurantId)) &&
+        get(/databases/$(database)/documents/restaurants/$(restaurantId)).data.ownerUid == request.auth.uid;
+    }
+
+    function restaurantDocIsActive(restaurantId) {
+      return exists(/databases/$(database)/documents/restaurants/$(restaurantId)) &&
+        (
+          !('status' in get(/databases/$(database)/documents/restaurants/$(restaurantId)).data) ||
+          get(/databases/$(database)/documents/restaurants/$(restaurantId)).data.status == 'active'
+        );
+    }
+
+    match /users/{userId} {
+      allow read: if signedIn() && (request.auth.uid == userId || isSuperAdmin());
+      allow create: if signedIn() && request.auth.uid == userId;
+      allow update: if signedIn() && request.auth.uid == userId || isSuperAdmin();
+    }
+
+    match /restaurants/{restaurantId} {
+      allow read: if restaurantDocIsActive(restaurantId) || isRestaurantOwner(restaurantId) || isSuperAdmin();
+      allow create: if isSuperAdmin() || (signedIn() && request.resource.data.ownerUid == request.auth.uid);
+      allow update, delete: if isRestaurantOwner(restaurantId) || isSuperAdmin();
+
+      match /menu/{productId} {
+        allow read: if restaurantDocIsActive(restaurantId) || isRestaurantOwner(restaurantId) || isSuperAdmin();
+        allow write: if isRestaurantOwner(restaurantId) || isSuperAdmin();
+      }
+
+      match /branches/{branchId} {
+        allow read: if restaurantDocIsActive(restaurantId) || isRestaurantOwner(restaurantId) || isSuperAdmin();
+        allow write: if isRestaurantOwner(restaurantId) || isSuperAdmin();
+      }
+
+      match /orders/{orderId} {
+        allow read, update, delete: if isRestaurantOwner(restaurantId) || isSuperAdmin();
+        allow create: if restaurantDocIsActive(restaurantId)
+          && request.resource.data.restaurantId == restaurantId
+          && request.resource.data.customerName is string
+          && request.resource.data.customerPhone is string
+          && request.resource.data.items is list;
+      }
+    }
+  }
+}

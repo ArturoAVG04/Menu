@@ -3,14 +3,21 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Panel de Administración - Menú Digital</title>
+    <title>Admin</title>
+    <meta name="theme-color" content="#0f172a">
+    <meta name="application-name" content="Admin">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Admin">
+    <link rel="manifest" href="manifest-admin.webmanifest">
+    <link rel="icon" href="icons/admin-icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="icons/admin-icon.svg">
     <link rel="stylesheet" href="css/styles.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
 </head>
 <body class="admin-body">
-    <!-- Toast Notification -->
     <div id="toast" class="toast hidden">
         <span id="toast-icon" class="toast-icon"></span>
         <span id="toast-message"></span>
@@ -19,102 +26,132 @@
     <div id="login-screen" class="admin-container">
         <div class="login-card">
             <div class="login-header">
-                <div class="login-header-icon">🏪</div>
-                <h2>Acceso Administrativo</h2>
-                <p>Por favor ingresa tus credenciales para ver los datos del negocio.</p>
+                <div class="login-header-icon">AD</div>
+                <h2>Admin</h2>
+                <p id="auth-subtitle">Entra para administrar el menu de tu restaurante.</p>
             </div>
-            <form id="login-form">
-                <div class="form-group">
-                    <input type="text" id="admin-user" required placeholder="Usuario">
+            <form id="login-form" novalidate>
+                <div class="form-group auth-extra hidden" id="business-name-group">
+                    <label for="business-name">Nombre de tu restaurante o marca</label>
+                    <input type="text" id="business-name" placeholder="Ej. Tacos del Centro" autocomplete="organization">
                 </div>
-                <div class="form-group">
-                    <input type="password" id="admin-password" required placeholder="Ingresa la contraseña">
+                <div class="form-group auth-extra hidden" id="business-slug-group">
+                    <label for="business-slug">Enlace publico del menu</label>
+                    <input type="text" id="business-slug" placeholder="Ej. tacos-del-centro" autocapitalize="none" autocorrect="off" spellcheck="false">
+                    <small class="field-help">Solo usa letras, numeros y guiones. Este sera tu link publico.</small>
                 </div>
-                <button type="submit" class="btn-primary w-100">Entrar al Panel</button>
+                <div class="form-group" id="email-group">
+                    <label for="admin-user">Correo del administrador</label>
+                    <input type="email" id="admin-user" required placeholder="Correo del administrador" autocomplete="email" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false">
+                </div>
+                <div class="form-group" id="password-group">
+                    <label for="admin-password">Contraseña</label>
+                    <input type="password" id="admin-password" required placeholder="Contraseña (mínimo 6 caracteres)" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false">
+                </div>
+                <div id="auth-feedback" class="auth-feedback hidden" role="alert" aria-live="polite"></div>
+                <button type="submit" id="auth-submit-btn" class="btn-primary w-100">Entrar al panel</button>
             </form>
+            <button type="button" id="forgot-password-btn" class="btn-ghost w-100" style="margin-top: 12px;">Olvidé mi contraseña</button>
+            <button type="button" id="toggle-auth-mode" class="btn-ghost w-100" style="margin-top: 12px;">Crear cuenta nueva</button>
+            <p style="margin-top: 15px; font-size: 0.85rem; text-align: center;"><a href="superadmin.html" style="color:var(--text-sub); text-decoration:none;">Entrar a superadmin</a></p>
         </div>
     </div>
 
     <div id="admin-dashboard" class="hidden">
         <header class="admin-header-nav">
             <div class="header-content">
+                <button id="menu-toggle-btn" class="btn-menu-toggle" type="button" aria-label="Abrir menu">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
                 <div class="brand">
-                    <div class="logo-circle-sm">LB</div>
-                    <h2 id="current-restaurant-title">Labarra</h2>
+                    <div class="logo-circle-sm">BM</div>
+                    <div>
+                        <h2 id="current-restaurant-title">Tu espacio</h2>
+                        <small id="current-tenant-slug" style="color: var(--text-sub);"></small>
+                    </div>
                 </div>
-                <button id="logout-btn" class="btn-logout-circle" title="Cerrar Sesión">✕</button>
+                <div id="orders-alert-pill" class="orders-alert-pill hidden">Pedido nuevo</div>
             </div>
         </header>
 
         <div class="admin-layout">
-            <nav class="admin-nav-container">
-                <button class="nav-item active" data-view="products">
-                    <span class="nav-icon">🍔</span>
-                    <span class="nav-label">Productos</span>
+            <div id="admin-nav-overlay" class="admin-nav-overlay hidden"></div>
+            <nav id="admin-nav" class="admin-nav-container">
+                <div class="admin-nav-header">
+                    <strong>Admin</strong>
+                    <button id="close-nav-btn" class="btn-close-nav" type="button" aria-label="Cerrar menu">×</button>
+                </div>
+                <button class="nav-item active" data-view="orders">
+                    <span class="nav-icon">Pedidos</span>
+                    <span class="nav-label">Inicio y pedidos</span>
                 </button>
-                <button class="nav-item" data-view="branches">
-                    <span class="nav-icon">📍</span>
-                    <span class="nav-label">Sucursales</span>
-                </button>
-                <button class="nav-item" data-view="settings">
-                    <span class="nav-icon">🎨</span>
-                    <span class="nav-label">Imagen</span>
+                <button class="nav-item" data-view="products">
+                    <span class="nav-icon">Menu</span>
+                    <span class="nav-label">Productos y categorias</span>
                 </button>
                 <button class="nav-item" data-view="info">
-                    <span class="nav-icon">📋</span>
-                    <span class="nav-label">Datos</span>
+                    <span class="nav-icon">Datos</span>
+                    <span class="nav-label">Negocio y sucursales</span>
+                </button>
+                <button class="nav-item" data-view="settings">
+                    <span class="nav-icon">Diseño</span>
+                    <span class="nav-label">Personalización</span>
+                </button>
+                <button id="logout-btn" class="nav-item nav-item-logout" type="button">
+                    <span class="nav-icon">Salir</span>
+                    <span class="nav-label">Cerrar sesión</span>
                 </button>
             </nav>
 
             <main class="admin-content">
-                <!-- Products View -->
-                <section id="view-products" class="view-panel">
+                <section id="view-orders" class="view-panel">
                     <div class="panel-header">
-                        <h2>Gestionar Productos</h2>
+                        <div>
+                            <h2>Pedidos</h2>
+                            <p class="panel-intro">Aqui veras los pedidos apenas entren al restaurante.</p>
+                        </div>
+                    </div>
+                    <div id="admin-orders-list" class="admin-items-grid"></div>
+                </section>
+
+                <section id="view-products" class="view-panel hidden">
+                    <div class="panel-header">
+                        <div>
+                            <h2>Menu</h2>
+                            <p class="panel-intro">Agrega productos, precios e imagenes para cada sucursal.</p>
+                        </div>
                         <button id="add-product-btn" class="btn-secondary">+ Nuevo Producto</button>
                     </div>
-                    <div id="admin-products-list" class="admin-items-grid">
-                        <!-- List of products -->
-                    </div>
+                    <div id="admin-products-list" class="admin-items-grid"></div>
                 </section>
 
-                <!-- Branches View -->
-                <section id="view-branches" class="view-panel hidden">
-                    <div class="panel-header">
-                        <h2>Gestionar Sucursales</h2>
-                        <button id="add-branch-btn" class="btn-secondary">+ Nueva Sucursal</button>
-                    </div>
-                    <div id="admin-branches-list" class="admin-items-grid">
-                        <!-- List of branches -->
-                    </div>
-                </section>
-
-                <!-- Settings View -->
                 <section id="view-settings" class="view-panel hidden">
                     <div class="settings-layout">
                         <div class="settings-form-side">
-                            <h2>Personalización Visual</h2>
+                            <h2>Diseño del menú</h2>
                             <form id="styles-form">
                                 <div class="form-grid">
                                     <div class="form-group">
-                                        <label>🎨 Color Primario</label>
+                                        <label>Color Primario</label>
                                         <input type="color" id="primary-color" value="#ff4757">
                                     </div>
                                     <div class="form-group">
-                                        <label>✨ Color Secundario</label>
+                                        <label>Color Secundario</label>
                                         <input type="color" id="accent-color" value="#2ed573">
                                     </div>
                                 </div>
                                 <div class="form-group">
-                                    <label>📐 Bordes (Redondeado)</label>
+                                    <label>Bordes</label>
                                     <select id="ui-radius">
                                         <option value="12px">Rectangular</option>
                                         <option value="20px" selected>Redondeado</option>
-                                        <option value="40px">Extra Redondo</option>
+                                        <option value="40px">Extra redondo</option>
                                     </select>
                                 </div>
                                 <div class="form-group">
-                                    <label>🔡 Tipografía</label>
+                                    <label>Tipografia</label>
                                     <select id="ui-font">
                                         <option value="'Outfit', sans-serif" selected>Moderna (Outfit)</option>
                                         <option value="'Inter', sans-serif">Limpia (Inter)</option>
@@ -122,32 +159,32 @@
                                     </select>
                                 </div>
                                 <div class="form-group">
-                                    <label>🌗 Tema Predeterminado</label>
+                                    <label>Tema Predeterminado</label>
                                     <select id="default-theme">
                                         <option value="light">Claro</option>
                                         <option value="dark">Oscuro</option>
                                     </select>
                                 </div>
                                 <div class="form-group">
-                                    <label>📦 Estilo de Tarjetas</label>
+                                    <label>Estilo de Tarjetas</label>
                                     <select id="ui-card-style">
-                                        <option value="glass">Cristal (Glassmorphism)</option>
-                                        <option value="flat">Plano (Fondo Sólido)</option>
-                                        <option value="shadow">Elevado (Sombras)</option>
+                                        <option value="glass">Cristal</option>
+                                        <option value="flat">Plano</option>
+                                        <option value="shadow">Elevado</option>
                                     </select>
                                 </div>
                                 <div class="form-group">
-                                    <label>🖼️ Diseño de Lista</label>
+                                    <label>Diseño de Lista</label>
                                     <select id="ui-layout">
-                                        <option value="grid">Cuadrícula (Grid)</option>
-                                        <option value="list">Lista Compacta</option>
+                                        <option value="grid">Cuadrícula</option>
+                                        <option value="list">Lista compacta</option>
                                     </select>
                                 </div>
-                                <button type="submit" class="btn-primary w-100">Guardar Apariencia</button>
+                                <button type="submit" class="btn-primary w-100">Guardar apariencia</button>
                             </form>
                         </div>
-                        
-                                <div class="settings-preview-side">
+
+                        <div class="settings-preview-side">
                             <h3>Vista Previa</h3>
                             <div class="device-frame">
                                 <div class="device-notch"></div>
@@ -155,18 +192,18 @@
                                     <div class="preview-hero" id="preview-hero-bg" style="height:120px; position:relative;">
                                         <img id="preview-hero-img" src="" alt="" style="width:100%; height:100%; object-fit:cover; display:none;">
                                         <div style="position:absolute; bottom:10px; left:10px; color:white; text-shadow:0 2px 4px rgba(0,0,0,0.5);">
-                                            <div style="font-weight:800; font-size:0.9rem;">Mi Restaurante</div>
-                                            <div style="font-size:0.6rem; opacity:0.8;">📍 Sucursal Ejemplo</div>
+                                            <div id="preview-restaurant-name" style="font-weight:800; font-size:0.9rem;">Tu restaurante</div>
+                                            <div id="preview-branch-name" style="font-size:0.6rem; opacity:0.8;">Sucursal ejemplo</div>
                                         </div>
                                     </div>
                                     <div class="preview-category-bar" style="padding:10px; background:rgba(255,255,255,0.9); position:sticky; top:0; z-index:10;">
-                                        <div style="display:flex; gap:5px; overflow:hidden;">
+                                        <div id="preview-categories" style="display:flex; gap:5px; overflow:hidden;">
                                             <div class="cat-tab active" style="padding:4px 10px; font-size:0.6rem;">Todos</div>
                                             <div class="cat-tab" style="padding:4px 10px; font-size:0.6rem;">Comida</div>
                                             <div class="cat-tab" style="padding:4px 10px; font-size:0.6rem;">Bebidas</div>
                                         </div>
                                     </div>
-                                    <div class="preview-body" style="padding:10px;">
+                                    <div id="preview-body" class="preview-body" style="padding:10px;">
                                         <div class="preview-item"></div>
                                         <div class="preview-item"></div>
                                         <div class="preview-item"></div>
@@ -179,28 +216,36 @@
                     </div>
                 </section>
 
-                <!-- General Info View -->
                 <section id="view-info" class="view-panel hidden">
-                    <h2>Datos del Restaurante</h2>
+                    <div class="panel-header">
+                        <div>
+                            <h2>Datos del negocio</h2>
+                            <p class="panel-intro">Configura la informacion principal del restaurante y las sucursales donde operas.</p>
+                        </div>
+                    </div>
                     <form id="restaurant-info-form">
                         <div class="form-group">
-                            <label>Nombre del Restaurante</label>
+                            <label>Nombre del restaurante o marca</label>
                             <input type="text" id="res-name" required>
                         </div>
                         <div class="form-group">
-                            <label>Teléfono de Contacto</label>
+                            <label>Telefono de contacto</label>
                             <input type="tel" id="res-phone">
                         </div>
                         <div class="form-group">
-                            <label>Redes Sociales (WhatsApp/IG Link)</label>
+                            <label>Redes sociales</label>
                             <input type="text" id="res-socials">
                         </div>
                         <div class="form-group">
-                            <label>Ubicación / Dirección</label>
+                            <label>Ubicacion / direccion</label>
                             <input type="text" id="res-location">
                         </div>
                         <div class="form-group">
-                            <label>Imagen de Portada (Banner Superior)</label>
+                            <label>Horarios</label>
+                            <textarea id="res-hours" rows="3" placeholder="Ej. Lun a Vie 8:00 am - 10:00 pm"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Imagen de portada</label>
                             <div class="upload-container">
                                 <input type="file" id="banner-file" accept="image/*" class="file-input">
                                 <input type="url" id="res-banner" placeholder="URL del banner principal">
@@ -208,14 +253,44 @@
                             <div id="banner-preview" class="image-preview-container empty"></div>
                             <div id="banner-upload-status" class="upload-status"></div>
                         </div>
-                        <button type="submit" class="btn-primary">Actualizar Información</button>
+                        <button type="submit" class="btn-primary">Actualizar información</button>
                     </form>
+
+                    <div class="panel-header" style="margin-top: 32px; border-top: 1px solid var(--border); padding-top: 24px;">
+                        <div>
+                            <h2 style="margin-bottom: 0;">Enlace del menú</h2>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <input type="text" id="tenant-menu-link" readonly>
+                    </div>
+                    <button type="button" id="copy-menu-link-btn" class="btn-secondary">Copiar enlace del menú</button>
+
+                    <div class="panel-header" style="margin-top: 32px; border-top: 1px solid var(--border); padding-top: 24px; justify-content: space-between; align-items: center;">
+                        <div>
+                            <h2 style="margin-bottom: 0;">Múltiples Sucursales</h2>
+                            <p class="panel-intro" style="margin-top: 4px;">Actívalo si tienes más de un punto de venta. Si está desactivado, tus clientes entrarán directo al menú.</p>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="res-multiple-branches" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+
+                    <div id="branches-management-section">
+                        <div class="panel-header" style="margin-top: 24px;">
+                            <div>
+                                <h2 style="margin-bottom: 0;">Lista de Sucursales</h2>
+                            </div>
+                            <button id="add-branch-btn" class="btn-secondary">+ Nueva Sucursal</button>
+                        </div>
+                        <div id="admin-branches-list" class="admin-items-grid"></div>
+                    </div>
                 </section>
             </main>
         </div>
     </div>
 
-    <!-- Product Modal -->
     <div id="product-modal" class="modal hidden">
         <div class="modal-content glass">
             <h3 id="modal-title">Añadir Producto</h3>
@@ -233,17 +308,15 @@
                 </div>
                 <div class="form-group">
                     <label>Descripción</label>
-                    <textarea id="prod-description" placeholder="Ej: Deliciosa hamburguesa con queso y tocino..." rows="2"></textarea>
+                    <textarea id="prod-description" placeholder="Ej: Deliciosa hamburguesa con queso..." rows="2"></textarea>
                 </div>
                 <div class="form-group">
                     <label>Categoría</label>
                     <input type="text" id="prod-category" required placeholder="Ej: Comidas, Bebidas, Postres">
                 </div>
-                <div class="form-group">
+                <div class="form-group" id="prod-branches-group">
                     <label>Sucursales Disponibles</label>
-                    <div id="branch-checkboxes" class="checkbox-grid">
-                        <!-- Dynamic checkboxes -->
-                    </div>
+                    <div id="branch-checkboxes" class="checkbox-grid"></div>
                 </div>
                 <div class="form-group">
                     <label>Imagen del Producto</label>
@@ -262,12 +335,10 @@
         </div>
     </div>
 
-    <!-- Branch Modal -->
     <div id="branch-modal" class="modal hidden">
         <div class="modal-content glass">
             <h3 id="branch-modal-title">Añadir Sucursal</h3>
             <form id="branch-form">
-                <input type="hidden" id="branch-edit-id">
                 <div class="form-group">
                     <label>Nombre de la Sucursal</label>
                     <input type="text" id="branch-name" required>
@@ -287,7 +358,7 @@
                     </div>
                 </div>
                 <div class="form-group">
-                    <label>Imagen de Portada (Banner Sucursal)</label>
+                    <label>Imagen de Portada</label>
                     <div class="upload-container">
                         <input type="file" id="branch-banner-file" accept="image/*" class="file-input">
                         <input type="url" id="branch-banner" placeholder="URL del banner de esta sucursal">
@@ -296,7 +367,7 @@
                     <div id="branch-banner-status" class="upload-status"></div>
                 </div>
                 <div class="form-group">
-                    <label>Imagen Previa (Cuadro Selección)</label>
+                    <label>Imagen Previa</label>
                     <div class="upload-container">
                         <input type="file" id="branch-file" accept="image/*" class="file-input">
                         <input type="url" id="branch-image" placeholder="Imagen para la lista de sucursales">
@@ -312,6 +383,6 @@
         </div>
     </div>
 
-    <script type="module" src="css/js/admin.js"></script>
+    <script type="module" src="js/admin.js"></script>
 </body>
 </html>

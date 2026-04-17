@@ -1,0 +1,24 @@
+{
+  "name": "Bmenu",
+  "short_name": "Bmenu",
+  "description": "Menu digital de Bmenu para restaurantes y marcas con sucursales.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f8f9fa",
+  "theme_color": "#ff4757",
+  "icons": [
+    {
+      "src": "icons/menu-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/menu-icon-maskable.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
